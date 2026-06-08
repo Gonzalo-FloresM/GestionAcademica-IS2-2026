@@ -5,19 +5,22 @@ flowchart TB
         Interfaz[Interfaz Web]
     end
 
-   
-    RyC[Rutas y Controladores]
-    
+    subgraph Control
+        RyC[Rutas y Controladores]
+    end
 
     subgraph Aplicacion
         Autenticacion[Autenticacion]
-        GestionUs[Manipulador Usuario]
-        GestionProf[Manipulador Profesor]
+        GestionUs[Gestion de Usuario]
+        GestionProf[Gestion de Profesor]
+        GestionMat[Gestion de Materia]
+        AsignProfMat[Asignacion Profesor Materia]
     end
 
     subgraph Abstraccion
         ModeloUs[Modelo de Usuario]
-        ModeloProf[Professor Modelo de Profesor]
+        ModeloProf[Modelo de Profesor]
+        ModeloMat[Modelo de Materia]
 
         Singleton[DBConfigSingleton]
     end
@@ -29,12 +32,17 @@ flowchart TB
     RyC --> Autenticacion
     RyC --> GestionUs
     RyC --> GestionProf
+    RyC --> GestionMat
+    RyC --> AsignProfMat
 
     Autenticacion --> ModeloUs
     GestionUs --> ModeloUs
     GestionProf --> ModeloProf
+    GestionMat --> ModeloMat
+    AsignProfMat --> ModeloProf
+    AsignProfMat --> ModeloMat
 
-
+    ModeloMat --> Singleton
     ModeloUs --> Singleton
     ModeloProf --> Singleton
 
