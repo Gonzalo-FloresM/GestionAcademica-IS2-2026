@@ -1,26 +1,24 @@
-// Archivo: com/is1/proyecto/config/DBConfigSingleton.java
 package com.is1.proyecto.config;
 
-import org.javalite.activejdbc.Base; // Necesitarás esta importación para usar Base.open y Base.close
+import org.javalite.activejdbc.Base;
+
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 
 public final class DBConfigSingleton {
 
     private static DBConfigSingleton instance;
 
-    // Ya no es necesario que sean final si los vas a configurar dinámicamente o mantener una sola instancia
     private final String dbUrl;
     private final String user;
     private final String pass;
     private final String driver;
 
-    
-    // Constructor privado para evitar instanciación directa
     private DBConfigSingleton() {
-        // Configuraciones para SQLite
-        this.driver = "org.sqlite.JDBC"; // Driver JDBC para SQLite
+        this.driver = "org.sqlite.JDBC";
         this.dbUrl = System.getProperty("db.url", "jdbc:sqlite:./db/dev.db");
-        this.user = ""; // SQLite no usa usuario
-        this.pass = ""; // SQLite no usa contraseña
+        this.user = "";
+        this.pass = "";
     }
 
     public static synchronized DBConfigSingleton getInstance() {
@@ -34,9 +32,7 @@ public final class DBConfigSingleton {
         instance = null;
     }
 
-    // Métodos para abrir y cerrar la conexión
     public void openConnection() {
-        // Utiliza los valores de las propiedades de la clase para abrir la conexión
         Base.open(this.driver, this.dbUrl, this.user, this.pass);
     }
 
@@ -44,7 +40,29 @@ public final class DBConfigSingleton {
         Base.close();
     }
 
-    // Getters existentes
+    public void initializeSchema() {
+        try {
+            openConnection();
+            try (InputStream is = getClass().getClassLoader().getResourceAsStream("scheme.sql")) {
+                if (is == null) {
+                    System.err.println("No se encontró scheme.sql en el classpath");
+                    return;
+                }
+                String schema = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+                Base.exec(schema);
+            } catch (Exception e) {
+                System.err.println("Error al ejecutar el esquema de base de datos: " + e.getMessage());
+            }
+        } catch (Exception e) {
+            System.err.println("Error al conectar para inicializar la base de datos: " + e.getMessage());
+        } finally {
+            try {
+                closeConnection();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
     public String getDbUrl() {
         return dbUrl;
     }

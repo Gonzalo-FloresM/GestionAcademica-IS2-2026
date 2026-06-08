@@ -25,6 +25,7 @@ public class App {
 
         DBConfigSingleton dbConfig = DBConfigSingleton.getInstance();
 
+        dbConfig.initializeSchema();
         configureDatabaseFilters(dbConfig);
         registerControllers();
     }

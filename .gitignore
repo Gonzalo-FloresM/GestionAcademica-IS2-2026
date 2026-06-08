@@ -37,3 +37,7 @@ target/
 # Ignorar archivos temporales del sistema operativo
 .DS_Store
 Thumbs.db
+
+# Base de datos SQLite
+db/*.db
+db/*.db}
